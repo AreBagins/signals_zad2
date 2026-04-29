@@ -204,10 +204,8 @@ class SignalApp:
             print("Błąd: Ta operacja wymaga sygnału ciągłego jako wzorca.")
             return
 
-        # Tworzymy "gęsty" sygnał jako punkt odniesienia (analogowy)
         fs_high = self.fs * 10
         original_dense = self.active_signal.to_discrete(fs_high)
-        # Sygnał spróbkowany z obecną fs
         sampled_discrete = self.active_signal.to_discrete(self.fs)
 
         print("Metoda rekonstrukcji: 1. ZOH (R1), 2. FOH (R2), 3. Sinc (R3)")
@@ -221,7 +219,6 @@ class SignalApp:
         for k, v in metrics.items():
             print(f"{k}: {v:.4f}")
 
-        # Wyświetlanie porównania
         sampled_discrete.draw_plot(recon, original_dense.t)
 
     def aliasing_demo(self):
@@ -235,13 +232,10 @@ class SignalApp:
         fd = validate_float(f"Podaj częstotliwość zakłócającą fd [Hz] (np. {fs + f0}): ")
         amp_d = validate_float("Amplituda sygnału zakłócającego (fd): ", min_val=0)
 
-        # Generowanie do wykresu
         t_end = 0.02
         t_analog = np.linspace(0, t_end, 1000)
-        # Sygnał "rzeczywisty"
         sig_analog = np.sin(2 * np.pi * f0 * t_analog) + amp_d * np.sin(2 * np.pi * fd * t_analog)
 
-        # Sygnał po próbkowaniu
         t_sampled = np.arange(0, t_end, 1 / fs)
         sig_sampled = np.sin(2 * np.pi * f0 * t_sampled) + amp_d * np.sin(2 * np.pi * fd * t_sampled)
 
@@ -313,7 +307,6 @@ class SignalApp:
                 else:
                     print("Nieprawidłowy wybór.")
             else:
-                # MENU DLA SYGNAŁU CIĄGŁEGO (lub braku sygnału)
                 print("1. Generuj nowy sygnał")
                 print("2. Odczytaj sygnał z pliku binarnego")
                 if self.active_signal is not None and isinstance(self.active_signal, ContinousSignal):

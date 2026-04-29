@@ -27,7 +27,6 @@ class Signal:
         plt.figure(figsize=(10, 4))
         plt.axhline(color='black', lw=0.5, ls='--')
 
-        # Jeśli rysujemy porównanie (rekonstrukcję)
         if reconstructed_samples is not None:
             plt.plot(reconstructed_t, reconstructed_samples, 'b-', label="Zrekonstruowany", alpha=0.8)
             plt.plot(self.t, self.samples, 'r.', label="Próbki", markersize=4)
@@ -56,7 +55,6 @@ class ContinousSignal(Signal):
     def to_discrete(self, fs):
         n_samples = int(np.ceil(self.d * fs))
         t = self.t1 + np.arange(n_samples) / fs
-        # Wycinanie próbek zgodnie z typem sygnału
         if self.signal_type == "S1":
             samples = np.random.uniform(-self.A, self.A, len(t))
         elif self.signal_type == "S2":
@@ -99,7 +97,6 @@ class DiscreteSignal(Signal):
         self.t = t1 + np.arange(len(self.samples)) / fs
 
     def quantize(self, bits, method='round'):
-        # Wyznaczamy poziomy na podstawie amplitudy (lub zakresu min-max)
         v_min, v_max = np.min(self.samples), np.max(self.samples)
         levels = 2 ** bits
         if v_min == v_max: return self.samples.copy()
@@ -114,7 +111,7 @@ class DiscreteSignal(Signal):
 
     def reconstruct(self, t_target, method='R1', kernel_size=10):
         ts = 1.0 / self.fs
-        if method == 'R1':  # ZOH
+        if method == 'R1':
             idx = np.floor((t_target - self.t1) * self.fs).astype(int)
             idx = np.clip(idx, 0, len(self.samples) - 1)
             return self.samples[idx]
@@ -123,7 +120,6 @@ class DiscreteSignal(Signal):
         elif method == 'R3':  # Sinc
             recon = np.zeros_like(t_target)
             for i, t_val in enumerate(t_target):
-                # Ograniczenie sumy dla wydajności (kernel_size próbek w lewo i prawo)
                 n_mid = int((t_val - self.t1) * self.fs)
                 n_start = max(0, n_mid - kernel_size)
                 n_end = min(len(self.samples), n_mid + kernel_size)
@@ -133,7 +129,6 @@ class DiscreteSignal(Signal):
 
     def calculate_parameters(self):
         x = self.samples
-        # Przycięcie do pełnych okresów jeśli okres jest znany
         if self.T and self.T > 0:
             spp = int(round(self.T * self.fs))
             if spp > 0: x = x[:(len(x) // spp) * spp]
